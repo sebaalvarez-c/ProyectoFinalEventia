@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
@@ -24,11 +26,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import coil.compose.SubcomposeAsyncImage
+import coil.compose.SubcomposeAsyncImageContent
 import com.example.proyecto_final_eventia.domain.model.Event
 import com.example.proyecto_final_eventia.util.formatEventDate
 
@@ -49,15 +51,7 @@ fun EventCard(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.Top
         ) {
-            AsyncImage(
-                model = event.imageUrl,
-                contentDescription = event.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFFDDDDDD))
-            )
+            EventCardImage(event)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 AssistChip(
@@ -99,5 +93,49 @@ fun EventCard(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun EventCardImage(event: Event) {
+    val shape = RoundedCornerShape(8.dp)
+    val modifier = Modifier.size(80.dp).clip(shape)
+    val imageUrl = event.imageUrl?.takeIf(String::isNotBlank)
+
+    if (imageUrl == null) {
+        EventImageFallback(event.category.name, modifier)
+    } else {
+        SubcomposeAsyncImage(
+            model = imageUrl,
+            contentDescription = event.title,
+            contentScale = ContentScale.Crop,
+            modifier = modifier,
+            loading = { EventImageFallback(event.category.name, Modifier.fillMaxSize()) },
+            error = { EventImageFallback(event.category.name, Modifier.fillMaxSize()) },
+            success = { SubcomposeAsyncImageContent() }
+        )
+    }
+}
+
+@Composable
+private fun EventImageFallback(category: String, modifier: Modifier) {
+    Column(
+        modifier = modifier.background(MaterialTheme.colorScheme.secondaryContainer),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.EventAvailable,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.size(28.dp)
+        )
+        Text(
+            text = category,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }

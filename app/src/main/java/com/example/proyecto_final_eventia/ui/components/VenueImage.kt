@@ -43,13 +43,13 @@ fun VenueImage(
 @Composable
 private fun VenueImagePlaceholder(modifier: Modifier, shape: Shape) {
     Box(
-        modifier = modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant),
+        modifier = modifier.clip(shape).background(MaterialTheme.colorScheme.tertiaryContainer),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = Icons.Default.Place,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            tint = MaterialTheme.colorScheme.onTertiaryContainer
         )
     }
 }

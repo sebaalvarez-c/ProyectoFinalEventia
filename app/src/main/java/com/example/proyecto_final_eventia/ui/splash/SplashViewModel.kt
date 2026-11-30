@@ -7,10 +7,13 @@ import com.example.proyecto_final_eventia.navigation.Screen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+internal const val SPLASH_ANIMATION_DURATION_MS = 2000L
 
 internal fun destinationForToken(token: String?): String =
     if (token != null) Screen.MAIN else Screen.LOGIN
@@ -25,7 +28,9 @@ class SplashViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            _destination.value = destinationForToken(authRepository.token.first())
+            val token = authRepository.token.first()
+            delay(SPLASH_ANIMATION_DURATION_MS)
+            _destination.value = destinationForToken(token)
         }
     }
 }
