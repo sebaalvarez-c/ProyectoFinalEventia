@@ -159,7 +159,7 @@ fun EventiaNavHost(token: String? = null) {
 
             composable("map") {
                 MapScreen(
-                    onVenueClick = { navController.navigate(Screen.venueDetail(it)) }
+                    onEventClick = { navController.navigate(Screen.eventDetail(it)) }
                 )
             }
 

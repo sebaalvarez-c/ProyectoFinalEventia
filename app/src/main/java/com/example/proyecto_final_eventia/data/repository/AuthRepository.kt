@@ -6,28 +6,29 @@ import com.example.proyecto_final_eventia.data.remote.dto.LoginRequestDto
 import com.example.proyecto_final_eventia.data.remote.dto.RegisterRequestDto
 import com.example.proyecto_final_eventia.data.remote.dto.toDomain
 import com.example.proyecto_final_eventia.domain.model.User
+import com.example.proyecto_final_eventia.domain.repository.AuthRepository as AuthRepositoryContract
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class AuthRepository @Inject constructor(
+class AuthRepositoryImpl @Inject constructor(
     private val api: EventiaApi,
     private val sessionDataStore: SessionDataStore
-) {
+) : AuthRepositoryContract {
 
-    val token: Flow<String?> = sessionDataStore.token
+    override val token: Flow<String?> = sessionDataStore.token
 
-    val currentUser: Flow<User?> = sessionDataStore.currentUser
+    override val currentUser: Flow<User?> = sessionDataStore.currentUser
 
-    suspend fun login(email: String, password: String): Result<User> = runCatching {
+    override suspend fun login(email: String, password: String): Result<User> = runCatching {
         val response = api.login(LoginRequestDto(email, password))
         val user = response.user.toDomain()
         sessionDataStore.saveSession(response.token, user)
         user
     }
 
-    suspend fun register(name: String, email: String, password: String): Result<User> =
+    override suspend fun register(name: String, email: String, password: String): Result<User> =
         runCatching {
             val response = api.register(RegisterRequestDto(name, email, password))
             val user = response.user.toDomain()
@@ -35,11 +36,11 @@ class AuthRepository @Inject constructor(
             user
         }
 
-    suspend fun logout() {
+    override suspend fun logout() {
         sessionDataStore.clearSession()
     }
 
-    suspend fun getMe(): Result<User> = runCatching {
+    override suspend fun getMe(): Result<User> = runCatching {
         api.getMe().toDomain()
     }
 }

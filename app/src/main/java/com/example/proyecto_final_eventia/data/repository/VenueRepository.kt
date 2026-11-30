@@ -4,23 +4,24 @@ import com.example.proyecto_final_eventia.data.remote.api.EventiaApi
 import com.example.proyecto_final_eventia.data.remote.dto.toDomain
 import com.example.proyecto_final_eventia.domain.model.Event
 import com.example.proyecto_final_eventia.domain.model.Venue
+import com.example.proyecto_final_eventia.domain.repository.VenueRepository as VenueRepositoryContract
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class VenueRepository @Inject constructor(
+class VenueRepositoryImpl @Inject constructor(
     private val api: EventiaApi
-) {
+) : VenueRepositoryContract {
 
-    suspend fun getVenues(): Result<List<Venue>> = runCatching {
+    override suspend fun getVenues(): Result<List<Venue>> = runCatching {
         api.getVenues().map { it.toDomain() }
     }
 
-    suspend fun getVenueById(id: Int): Result<Venue> = runCatching {
+    override suspend fun getVenueById(id: Int): Result<Venue> = runCatching {
         api.getVenue(id).toDomain()
     }
 
-    suspend fun getVenueEvents(venueId: Int): Result<List<Event>> = runCatching {
+    override suspend fun getVenueEvents(venueId: Int): Result<List<Event>> = runCatching {
         api.getVenueEvents(venueId).map { it.toDomain() }
     }
 }

@@ -5,8 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.proyecto_final_eventia.domain.model.Category
 import com.example.proyecto_final_eventia.domain.model.Event
 import com.example.proyecto_final_eventia.domain.model.Venue
-import com.example.proyecto_final_eventia.data.repository.EventRepository
-import com.example.proyecto_final_eventia.data.repository.VenueRepository
+import kotlinx.coroutines.CancellationException
+import com.example.proyecto_final_eventia.domain.repository.EventRepository
+import com.example.proyecto_final_eventia.domain.repository.VenueRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,10 +29,21 @@ data class ExploreUiState(
     val isLoadingEvents: Boolean = false,
     val isLoadingVenues: Boolean = false,
     val eventsError: String? = null,
+    val refreshError: String? = null,
     val venuesError: String? = null,
     val isOffline: Boolean = false,
     val cachedAt: Long? = null
 )
+
+internal fun ExploreUiState.onEventLoadFailure(message: String): ExploreUiState =
+    if (events.isEmpty()) {
+        copy(isLoadingEvents = false, eventsError = message, refreshError = null)
+    } else {
+        copy(isLoadingEvents = false, eventsError = null, refreshError = message)
+    }
+
+internal fun ExploreUiState.onVenueLoadSuccess(loadedVenues: List<Venue>): ExploreUiState =
+    copy(venues = loadedVenues, isLoadingVenues = false, venuesError = null)
 
 @OptIn(FlowPreview::class)
 @HiltViewModel
@@ -93,6 +105,8 @@ class ExploreViewModel @Inject constructor(
         }
     }
 
+    fun refreshVenues() = loadVenues()
+
     private suspend fun fetchEvents(query: String?, categoryId: Int?) {
         _uiState.value = _uiState.value.copy(isLoadingEvents = true, eventsError = null)
         try {
@@ -105,13 +119,15 @@ class ExploreViewModel @Inject constructor(
                     isLoadingEvents = false,
                     isOffline = result.isOffline,
                     cachedAt = result.cachedAt,
-                    eventsError = null
+                    eventsError = null,
+                    refreshError = null
                 )
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
-            _uiState.value = _uiState.value.copy(
-                isLoadingEvents = false,
-                eventsError = "No pudimos cargar los eventos. Revisá tu conexión."
+            _uiState.value = _uiState.value.onEventLoadFailure(
+                "No pudimos actualizar los eventos. Revisá tu conexión."
             )
         }
     }
@@ -121,7 +137,7 @@ class ExploreViewModel @Inject constructor(
             _uiState.value = _uiState.value.copy(isLoadingVenues = true)
             venueRepository.getVenues()
                 .onSuccess { venues ->
-                    _uiState.value = _uiState.value.copy(venues = venues, isLoadingVenues = false)
+                    _uiState.value = _uiState.value.onVenueLoadSuccess(venues)
                 }
                 .onFailure {
                     _uiState.value = _uiState.value.copy(

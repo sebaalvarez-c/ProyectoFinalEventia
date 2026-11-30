@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.example.proyecto_final_eventia.data.local.entity.EventCacheEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -20,6 +21,13 @@ interface EventCacheDao {
 
     @Query("DELETE FROM event_cache")
     suspend fun clearAll()
+
+    // Evita dejar la caché vacía si la app se interrumpe durante el reemplazo.
+    @Transaction
+    suspend fun replaceAll(events: List<EventCacheEntity>) {
+        clearAll()
+        insertAll(events)
+    }
 
     @Query("SELECT MAX(cachedAt) FROM event_cache")
     suspend fun getLastCacheTime(): Long?

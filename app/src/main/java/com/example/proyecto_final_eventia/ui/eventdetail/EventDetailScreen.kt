@@ -37,15 +37,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.example.proyecto_final_eventia.ui.components.ErrorContent
 import com.example.proyecto_final_eventia.ui.components.LoadingContent
+import com.example.proyecto_final_eventia.ui.components.openMapDirections
 import com.example.proyecto_final_eventia.util.formatEventDate
+import com.example.proyecto_final_eventia.util.hasValidCoordinates
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +62,8 @@ fun EventDetailScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(state.attendanceMessage) {
         state.attendanceMessage?.let { msg ->
@@ -92,7 +99,7 @@ fun EventDetailScreen(
                 state.isLoading && state.event == null -> LoadingContent()
                 state.error != null && state.event == null -> ErrorContent(
                     message = state.error!!,
-                    onRetry = {}
+                    onRetry = viewModel::retryLoadEvent
                 )
                 state.event != null -> EventDetailContent(
                     state = state,
@@ -101,23 +108,43 @@ fun EventDetailScreen(
                         if (!state.isLoggedIn) onLoginRequired()
                         else viewModel.attendEvent()
                     },
-                    onCancelAttendance = viewModel::cancelAttendance
+                    onCancelAttendance = viewModel::cancelAttendance,
+                    onDirections = {
+                        val event = state.event!!
+                        if (!openMapDirections(context, event.venue.lat!!, event.venue.lng!!, event.venue.name)) {
+                            scope.launch { snackbarHostState.showSnackbar("No hay una aplicación de mapas disponible.") }
+                        }
+                    }
                 )
             }
         }
     }
 }
-
 @Composable
 private fun EventDetailContent(
     state: EventDetailUiState,
     onVenueClick: (Int) -> Unit,
     onAttend: () -> Unit,
-    onCancelAttendance: () -> Unit
+    onCancelAttendance: () -> Unit,
+    onDirections: () -> Unit
 ) {
     val event = state.event!!
 
     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+        if (state.isOffline) {
+            androidx.compose.material3.Surface(
+                color = MaterialTheme.colorScheme.errorContainer,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    "Sin conexión · mostrando el último detalle guardado",
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.labelMedium
+                )
+            }
+        }
+
         if (!event.imageUrl.isNullOrBlank()) {
             AsyncImage(
                 model = event.imageUrl,
@@ -145,8 +172,8 @@ private fun EventDetailContent(
             )
             Spacer(Modifier.height(16.dp))
 
-            if (!event.description.isNullOrBlank()) {
-                Text(event.description, style = MaterialTheme.typography.bodyMedium)
+            eventDescriptionForDisplay(event)?.let { description ->
+                Text(description, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(16.dp))
             }
 
@@ -159,7 +186,7 @@ private fun EventDetailContent(
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    "${event.availableSpots} lugares disponibles de ${event.capacity}",
+                    eventCapacityLabel(event, state.isOffline),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -188,12 +215,19 @@ private fun EventDetailContent(
                 }
             }
 
+            if (hasValidCoordinates(event.venue.lat, event.venue.lng)) {
+                OutlinedButton(onClick = onDirections, modifier = Modifier.fillMaxWidth()) {
+                    Text("Cómo llegar")
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+
             Spacer(Modifier.height(24.dp))
 
             if (state.isAttending) {
                 OutlinedButton(
                     onClick = onCancelAttendance,
-                    enabled = !state.isLoading,
+                    enabled = !state.isLoading && !state.isOffline,
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(
                         contentColor = MaterialTheme.colorScheme.error
@@ -202,11 +236,12 @@ private fun EventDetailContent(
             } else {
                 Button(
                     onClick = onAttend,
-                    enabled = !state.isLoading && event.availableSpots > 0,
+                    enabled = !state.isLoading && !state.isOffline && event.availableSpots > 0,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
                         when {
+                            state.isOffline -> "Conectate para inscribirte"
                             !state.isLoggedIn -> "Iniciar sesión para inscribirte"
                             event.availableSpots == 0 -> "Sin lugares disponibles"
                             else -> "Inscribirse"

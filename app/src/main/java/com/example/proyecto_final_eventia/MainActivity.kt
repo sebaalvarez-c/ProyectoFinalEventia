@@ -7,7 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import dagger.hilt.android.AndroidEntryPoint
-import com.example.proyecto_final_eventia.data.local.datastore.SessionDataStore
+import com.example.proyecto_final_eventia.domain.repository.AuthRepository
 import com.example.proyecto_final_eventia.navigation.EventiaNavHost
 import com.example.proyecto_final_eventia.ui.theme.Proyecto_Final_EventiaTheme
 import javax.inject.Inject
@@ -16,14 +16,15 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     @Inject
-    lateinit var sessionDataStore: SessionDataStore
+    lateinit var authRepository: AuthRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             Proyecto_Final_EventiaTheme {
-                val token by sessionDataStore.token.collectAsState(initial = null)
+                // El contrato de dominio expone la sesión sin acoplar la pantalla al almacenamiento.
+                val token by authRepository.token.collectAsState(initial = null)
                 EventiaNavHost(token = token)
             }
         }

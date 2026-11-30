@@ -4,8 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.proyecto_final_eventia.domain.model.Event
-import com.example.proyecto_final_eventia.data.repository.AuthRepository
-import com.example.proyecto_final_eventia.data.repository.EventRepository
+import com.example.proyecto_final_eventia.domain.repository.AuthRepository
+import com.example.proyecto_final_eventia.domain.repository.EventRepository
+import com.example.proyecto_final_eventia.ui.auth.parseError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,10 +20,34 @@ data class EventDetailUiState(
     val isFavorite: Boolean = false,
     val isLoading: Boolean = false,
     val isAttending: Boolean = false,
+    val isOffline: Boolean = false,
     val error: String? = null,
     val isLoggedIn: Boolean = false,
     val attendanceMessage: String? = null
 )
+
+internal fun attendanceFailureMessage(
+    httpCode: Int?,
+    serverMessage: String?,
+    isCancellation: Boolean = false
+): String {
+    val message = serverMessage
+        ?.takeIf(String::isNotBlank)
+        ?.takeUnless { it == "Error inesperado. Intentá de nuevo." }
+
+    return when {
+        httpCode == 409 && isCancellation -> message
+            ?: "La inscripción cambió. Actualizá el detalle e intentá de nuevo."
+        httpCode == 409 -> message ?: "No hay cupos disponibles o ya estás inscripto."
+        httpCode == 400 -> message ?: "No hay lugares disponibles."
+        isCancellation -> message ?: "No se pudo cancelar la inscripción."
+        else -> message ?: "No se pudo completar la inscripción."
+    }
+}
+
+internal fun eventLoadErrorMessage(httpCode: Int?): String =
+    if (httpCode == 404) "Este evento ya no está disponible."
+    else "No se pudo cargar el evento. Intentá de nuevo."
 
 @HiltViewModel
 class EventDetailViewModel @Inject constructor(
@@ -50,21 +75,24 @@ class EventDetailViewModel @Inject constructor(
         }
     }
 
+    fun retryLoadEvent() = loadEvent()
+
     private fun loadEvent() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
             eventRepository.getEventById(eventId)
-                .onSuccess { event ->
+                .onSuccess { result ->
                     _uiState.value = _uiState.value.copy(
-                        event = event,
+                        event = result.event,
                         isLoading = false,
-                        isAttending = event.isAttending == true
+                        isAttending = result.event.isAttending == true,
+                        isOffline = result.isOffline
                     )
                 }
-                .onFailure {
+                .onFailure { error ->
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        error = "No se pudo cargar el evento."
+                        error = eventLoadErrorMessage((error as? HttpException)?.code())
                     )
                 }
         }
@@ -96,12 +124,11 @@ class EventDetailViewModel @Inject constructor(
                     )
                 }
                 .onFailure { e ->
-                    val message = when {
-                        e is HttpException && e.code() == 409 -> "Ya estás inscripto en este evento."
-                        e is HttpException && e.code() == 400 -> "No hay lugares disponibles."
-                        else -> "No se pudo completar la inscripción."
-                    }
+                    val code = (e as? HttpException)?.code()
+                    val message = attendanceFailureMessage(code, parseError(e).generalMessage)
                     _uiState.value = _uiState.value.copy(isLoading = false, attendanceMessage = message)
+                    // Un 409 puede cambiar los cupos en el servidor; sincroniza el detalle tras avisar.
+                    if (code == 409) loadEvent()
                 }
         }
     }
@@ -119,11 +146,13 @@ class EventDetailViewModel @Inject constructor(
                     )
                 }
                 .onFailure { e ->
-                    val message = when {
-                        e is HttpException && e.code() == 409 -> "No estabas inscripto en este evento."
-                        else -> "No se pudo cancelar la inscripción."
-                    }
+                    val message = attendanceFailureMessage(
+                        (e as? HttpException)?.code(),
+                        parseError(e).generalMessage,
+                        isCancellation = true
+                    )
                     _uiState.value = _uiState.value.copy(isLoading = false, attendanceMessage = message)
+                    if (e is HttpException && e.code() == 409) loadEvent()
                 }
         }
     }

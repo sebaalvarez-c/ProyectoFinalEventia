@@ -2,7 +2,7 @@ package com.example.proyecto_final_eventia.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.proyecto_final_eventia.data.repository.AuthRepository
+import com.example.proyecto_final_eventia.domain.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,6 +44,10 @@ class RegisterViewModel @Inject constructor(
         val state = _uiState.value
         if (state.name.isBlank() || state.email.isBlank() || state.password.isBlank()) {
             _uiState.value = state.copy(error = "Completá todos los campos")
+            return
+        }
+        if (!isValidEmail(state.email)) {
+            _uiState.value = state.copy(fieldErrors = mapOf("email" to "Ingresá un correo electrónico válido"))
             return
         }
         if (state.password.length < 8) {

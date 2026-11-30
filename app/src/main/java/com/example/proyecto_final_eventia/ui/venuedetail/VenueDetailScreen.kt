@@ -1,7 +1,5 @@
 package com.example.proyecto_final_eventia.ui.venuedetail
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,11 +18,15 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -33,7 +35,11 @@ import com.example.proyecto_final_eventia.ui.components.EmptyContent
 import com.example.proyecto_final_eventia.ui.components.ErrorContent
 import com.example.proyecto_final_eventia.ui.components.EventCard
 import com.example.proyecto_final_eventia.ui.components.LoadingContent
+import com.example.proyecto_final_eventia.ui.components.VenueImage
 import com.example.proyecto_final_eventia.ui.favorites.FavoritesViewModel
+import com.example.proyecto_final_eventia.ui.components.openMapDirections
+import com.example.proyecto_final_eventia.util.hasValidCoordinates
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,8 +52,11 @@ fun VenueDetailScreen(
     val state by viewModel.uiState.collectAsState()
     val favoriteIds by favoritesViewModel.favoriteIds.collectAsState()
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text(state.venue?.name ?: "Lugar") },
@@ -70,6 +79,13 @@ fun VenueDetailScreen(
                         modifier = Modifier.fillMaxSize()
                     ) {
                         item {
+                            VenueImage(
+                                venue = venue,
+                                modifier = Modifier.fillMaxWidth().height(210.dp),
+                                shape = MaterialTheme.shapes.medium,
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                            )
+                            Spacer(Modifier.height(16.dp))
                             Text(venue.name, style = MaterialTheme.typography.headlineSmall)
                             Spacer(Modifier.height(4.dp))
                             Text(
@@ -92,12 +108,13 @@ fun VenueDetailScreen(
                                 )
                             }
 
-                            if (venue.lat != null && venue.lng != null) {
+                            if (hasValidCoordinates(venue.lat, venue.lng)) {
                                 Spacer(Modifier.height(16.dp))
                                 Button(
                                     onClick = {
-                                        val uri = Uri.parse("geo:${venue.lat},${venue.lng}?q=${venue.lat},${venue.lng}(${Uri.encode(venue.name)})")
-                                        context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                        if (!openMapDirections(context, venue.lat!!, venue.lng!!, venue.name)) {
+                                            scope.launch { snackbarHostState.showSnackbar("No hay una aplicación de mapas disponible.") }
+                                        }
                                     },
                                     modifier = Modifier.fillMaxWidth()
                                 ) { Text("Cómo llegar") }

@@ -9,37 +9,41 @@ import com.example.proyecto_final_eventia.data.remote.dto.toCacheEntity
 import com.example.proyecto_final_eventia.data.remote.dto.toDomain
 import com.example.proyecto_final_eventia.domain.model.Category
 import com.example.proyecto_final_eventia.domain.model.Event
+import com.example.proyecto_final_eventia.domain.repository.EventRepository as EventRepositoryContract
+import com.example.proyecto_final_eventia.domain.repository.EventDetailResult
+import com.example.proyecto_final_eventia.domain.repository.EventsResult
 import com.example.proyecto_final_eventia.util.NetworkMonitor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-data class EventsResult(
-    val events: List<Event>,
-    val isOffline: Boolean = false,
-    val cachedAt: Long? = null
-)
+internal fun resolveOfflineEvent(cached: Event?, favorite: Event?): Event? = cached ?: favorite
+// Solo los fallos de conexión habilitan la caché; un HTTP 5xx debe mostrarse como error.
+internal fun shouldUseOfflineCache(failure: Throwable): Boolean = failure is IOException
 
 @Singleton
-class EventRepository @Inject constructor(
+class EventRepositoryImpl @Inject constructor(
     private val api: EventiaApi,
     private val eventCacheDao: EventCacheDao,
     private val favoriteDao: FavoriteDao,
     private val networkMonitor: NetworkMonitor
-) {
+) : EventRepositoryContract {
 
-    fun getEvents(query: String? = null, categoryId: Int? = null): Flow<EventsResult> = flow {
+    override fun getEvents(query: String?, categoryId: Int?): Flow<EventsResult> = flow {
         if (networkMonitor.isOnline()) {
             try {
                 val dtos = api.getEvents(query, categoryId)
                 if (query == null && categoryId == null) {
-                    eventCacheDao.clearAll()
-                    eventCacheDao.insertAll(dtos.map { it.toCacheEntity() })
+                    eventCacheDao.replaceAll(dtos.map { it.toCacheEntity() })
                 }
                 emit(EventsResult(events = dtos.map { it.toDomain() }, isOffline = false))
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
+                if (!shouldUseOfflineCache(e)) throw e
                 val cached = eventCacheDao.getAllOnce()
                 val cachedAt = eventCacheDao.getLastCacheTime()
                 if (cached.isNotEmpty()) {
@@ -70,30 +74,44 @@ class EventRepository @Inject constructor(
         }
     }
 
-    suspend fun getEventById(id: Int): Result<Event> = runCatching {
-        api.getEvent(id).toDomain()
+    override suspend fun getEventById(id: Int): Result<EventDetailResult> {
+        if (!networkMonitor.isOnline()) {
+            return getOfflineEvent(id).map { EventDetailResult(it, isOffline = true) }
+        }
+        // Si falla la red, el detalle usa caché local; los errores HTTP del servidor se conservan.
+        return runCatching { EventDetailResult(api.getEvent(id).toDomain()) }.recoverCatching { error ->
+            if (!shouldUseOfflineCache(error)) throw error
+            EventDetailResult(getOfflineEvent(id).getOrElse { throw error }, isOffline = true)
+        }
     }
 
-    suspend fun attendEvent(id: Int): Result<Event> = runCatching {
+    private suspend fun getOfflineEvent(id: Int): Result<Event> = runCatching {
+        val cached = eventCacheDao.getAllOnce().firstOrNull { it.id == id }?.toDomain()
+        val favorite = favoriteDao.getById(id)?.toDomain()
+        resolveOfflineEvent(cached, favorite)
+            ?: throw java.io.IOException("El evento no está guardado en el dispositivo.")
+    }
+
+    override suspend fun attendEvent(id: Int): Result<Event> = runCatching {
         api.attendEvent(id).toDomain()
     }
 
-    suspend fun cancelAttendance(id: Int): Result<Event> = runCatching {
+    override suspend fun cancelAttendance(id: Int): Result<Event> = runCatching {
         api.cancelAttendance(id).toDomain()
     }
 
-    suspend fun getMyAttendances(): Result<List<Event>> = runCatching {
+    override suspend fun getMyAttendances(): Result<List<Event>> = runCatching {
         api.getMyAttendances().map { it.toDomain() }
     }
 
-    suspend fun getCategories(): Result<List<Category>> = runCatching {
+    override suspend fun getCategories(): Result<List<Category>> = runCatching {
         api.getCategories().map { it.toDomain() }
     }
 
-    fun getFavorites(): Flow<List<Event>> =
+    override fun getFavorites(): Flow<List<Event>> =
         favoriteDao.getAll().map { list -> list.map { it.toDomain() } }
 
-    suspend fun toggleFavorite(event: Event) {
+    override suspend fun toggleFavorite(event: Event) {
         val existing = favoriteDao.getById(event.id)
         if (existing != null) {
             favoriteDao.deleteById(event.id)
@@ -102,5 +120,5 @@ class EventRepository @Inject constructor(
         }
     }
 
-    fun isFavorite(eventId: Int): Flow<Boolean> = favoriteDao.isFavorite(eventId)
+    override fun isFavorite(eventId: Int): Flow<Boolean> = favoriteDao.isFavorite(eventId)
 }

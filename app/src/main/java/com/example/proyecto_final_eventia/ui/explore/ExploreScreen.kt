@@ -104,7 +104,7 @@ fun ExploreScreen(
                 VenuesTab(
                     state = state,
                     onVenueClick = onVenueClick,
-                    onRetry = viewModel::refreshEvents
+                    onRetry = viewModel::refreshVenues
                 )
             }
         }
@@ -170,30 +170,46 @@ private fun EventsTab(
         }
 
         when {
-            state.isLoadingEvents -> LoadingContent()
-            state.eventsError != null -> ErrorContent(
+            state.isLoadingEvents && state.events.isEmpty() -> LoadingContent()
+            state.eventsError != null && state.events.isEmpty() -> ErrorContent(
                 message = state.eventsError,
                 onRetry = onRetry
             )
             state.events.isEmpty() -> EmptyContent(
                 message = if (hasFilters) "No hay eventos de \"${state.searchQuery}\" con esos filtros."
                 else "No hay eventos disponibles.",
-                actionLabel = if (hasFilters) "Limpiar filtros" else null,
-                onAction = if (hasFilters) onClearFilters else null
+                actionLabel = if (hasFilters) "Limpiar filtros" else "Reintentar",
+                onAction = if (hasFilters) onClearFilters else onRetry
             )
             else -> PullToRefreshBox(
                 isRefreshing = state.isLoadingEvents,
                 onRefresh = onRetry
             ) {
-                LazyColumn(contentPadding = PaddingValues(16.dp)) {
-                    items(state.events, key = { it.id }) { event ->
-                        EventCard(
-                            event = event,
-                            isFavorite = event.id in favoriteIds,
-                            onClick = { onEventClick(event.id) },
-                            onFavoriteToggle = { onFavoriteToggle(event) }
-                        )
-                        Spacer(Modifier.height(8.dp))
+                Column {
+                    state.refreshError?.let { message ->
+                        androidx.compose.material3.Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            androidx.compose.foundation.layout.Row(
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                modifier = Modifier.padding(start = 16.dp, end = 8.dp)
+                            ) {
+                                Text(message, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onErrorContainer)
+                                TextButton(onClick = onRetry) { Text("Reintentar") }
+                            }
+                        }
+                    }
+                    LazyColumn(contentPadding = PaddingValues(16.dp)) {
+                        items(state.events, key = { it.id }) { event ->
+                            EventCard(
+                                event = event,
+                                isFavorite = event.id in favoriteIds,
+                                onClick = { onEventClick(event.id) },
+                                onFavoriteToggle = { onFavoriteToggle(event) }
+                            )
+                            Spacer(Modifier.height(8.dp))
+                        }
                     }
                 }
             }

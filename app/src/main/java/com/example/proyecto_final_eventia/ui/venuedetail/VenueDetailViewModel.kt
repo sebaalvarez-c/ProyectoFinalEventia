@@ -5,8 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.proyecto_final_eventia.domain.model.Event
 import com.example.proyecto_final_eventia.domain.model.Venue
-import com.example.proyecto_final_eventia.data.repository.EventRepository
-import com.example.proyecto_final_eventia.data.repository.VenueRepository
+import com.example.proyecto_final_eventia.domain.repository.EventRepository
+import com.example.proyecto_final_eventia.domain.repository.VenueRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

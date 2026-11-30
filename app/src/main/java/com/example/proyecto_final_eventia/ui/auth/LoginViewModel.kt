@@ -2,7 +2,7 @@ package com.example.proyecto_final_eventia.ui.auth
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.proyecto_final_eventia.data.repository.AuthRepository
+import com.example.proyecto_final_eventia.domain.repository.AuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +18,11 @@ data class LoginUiState(
     val fieldErrors: Map<String, String> = emptyMap(),
     val success: Boolean = false
 )
+
+internal fun validateLoginCredentials(email: String, password: String): Map<String, String> = buildMap {
+    if (!isValidEmail(email)) put("email", "Ingresá un correo válido.")
+    if (password.length < 8) put("password", "La contraseña debe tener al menos 8 caracteres.")
+}
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
@@ -37,8 +42,9 @@ class LoginViewModel @Inject constructor(
 
     fun login() {
         val state = _uiState.value
-        if (state.email.isBlank() || state.password.isBlank()) {
-            _uiState.value = state.copy(error = "Completá todos los campos")
+        val fieldErrors = validateLoginCredentials(state.email, state.password)
+        if (fieldErrors.isNotEmpty()) {
+            _uiState.value = state.copy(error = null, fieldErrors = fieldErrors)
             return
         }
         viewModelScope.launch {
