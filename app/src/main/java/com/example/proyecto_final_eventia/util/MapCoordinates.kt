@@ -1,5 +1,6 @@
 package com.example.proyecto_final_eventia.util
 
+// Rechaza coordenadas nulas, infinitas o fuera de los límites geográficos.
 fun hasValidCoordinates(latitude: Double?, longitude: Double?): Boolean =
     latitude != null && longitude != null &&
         latitude.isFinite() && longitude.isFinite() &&

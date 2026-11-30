@@ -8,6 +8,7 @@ import com.example.proyecto_final_eventia.util.hasValidCoordinates
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
+// Construye una URI geo válida para que Android la abra en una app de mapas.
 internal fun buildDirectionsUri(latitude: Double, longitude: Double, label: String): String? {
     // geo: permite que el dispositivo elija su aplicación de mapas predeterminada.
     if (!hasValidCoordinates(latitude, longitude)) return null
@@ -16,6 +17,7 @@ internal fun buildDirectionsUri(latitude: Double, longitude: Double, label: Stri
     return "geo:$coordinates?q=$coordinates($encodedLabel)"
 }
 
+// Lanza la aplicación externa de mapas; devuelve false si no se pudo abrir.
 fun openMapDirections(context: Context, latitude: Double, longitude: Double, label: String): Boolean {
     val uri = buildDirectionsUri(latitude, longitude, label) ?: return false
     return try {

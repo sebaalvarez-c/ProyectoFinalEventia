@@ -42,12 +42,13 @@ private data class BottomNavItem(
     val icon: @Composable () -> Unit
 )
 
+// Define las rutas, el destino inicial y las transiciones entre pantallas de Eventia.
 @Composable
 fun EventiaNavHost(token: String? = null) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-
+    // Si el token desaparece, vacía la pila para que Atrás no reabra una pantalla protegida.
     var previousToken by remember { mutableStateOf<String?>(token) }
     LaunchedEffect(token) {
         if (previousToken != null && token == null) {
@@ -57,7 +58,7 @@ fun EventiaNavHost(token: String? = null) {
         }
         previousToken = token
     }
-
+    // Destinos principales que se muestran en la barra inferior cuando corresponde.
     val bottomNavItems = listOf(
         BottomNavItem("Explorar", Screen.MAIN) { Icon(Icons.Default.Explore, "Explorar") },
         BottomNavItem("Mapa", "map") { Icon(Icons.Default.Map, "Mapa") },
@@ -93,6 +94,7 @@ fun EventiaNavHost(token: String? = null) {
             }
         }
     ) { innerPadding ->
+        // El splash decide si empezar en Explorar o pedir inicio de sesión.
         NavHost(
             navController = navController,
             startDestination = Screen.SPLASH,

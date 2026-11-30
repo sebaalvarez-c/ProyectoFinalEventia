@@ -8,6 +8,7 @@ import com.example.proyecto_final_eventia.domain.repository.VenueRepository as V
 import javax.inject.Inject
 import javax.inject.Singleton
 
+// Implementa las consultas de lugares usando los endpoints de EventiaApi.
 @Singleton
 class VenueRepositoryImpl @Inject constructor(
     private val api: EventiaApi

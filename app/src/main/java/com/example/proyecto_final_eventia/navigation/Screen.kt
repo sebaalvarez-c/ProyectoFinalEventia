@@ -1,5 +1,6 @@
 package com.example.proyecto_final_eventia.navigation
 
+// Rutas centralizadas para evitar repetir cadenas de navegación por las pantallas.
 object Screen {
     const val SPLASH = "splash"
     const val LOGIN = "login"

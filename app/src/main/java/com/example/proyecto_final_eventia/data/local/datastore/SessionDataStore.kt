@@ -12,13 +12,14 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
+// Guarda token y usuario en SharedPreferences y los expone como Flow observables.
 @Singleton
 class SessionDataStore @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("eventia_session", Context.MODE_PRIVATE)
-
+    // Emite el token al abrir la app y cada vez que las preferencias cambian.
     val token: Flow<String?> = callbackFlow {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
             trySend(prefs.getString(KEY_TOKEN, null))
@@ -43,7 +44,7 @@ class SessionDataStore @Inject constructor(
         val email = prefs.getString(KEY_USER_EMAIL, null) ?: return null
         return User(id, name, email)
     }
-
+    // Persiste credenciales de sesión fuera de la memoria temporal de la pantalla.
     suspend fun saveSession(token: String, user: User) {
         withContext(Dispatchers.IO) {
             prefs.edit()

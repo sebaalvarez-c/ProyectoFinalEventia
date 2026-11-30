@@ -13,12 +13,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// Estado de la lista y del aviso que permite deshacer un favorito quitado.
 data class FavoritesUiState(
     val favorites: List<Event> = emptyList(),
     val lastRemoved: Event? = null,
     val showUndo: Boolean = false
 )
 
+// Observa Room y traduce acciones de agregar, quitar y deshacer favoritos.
 @HiltViewModel
 class FavoritesViewModel @Inject constructor(
     private val eventRepository: EventRepository
@@ -38,7 +40,7 @@ class FavoritesViewModel @Inject constructor(
             }
         }
     }
-
+    // Guarda el evento quitado por si la persona elige deshacer la acción.
     fun toggleFavorite(event: Event) {
         viewModelScope.launch {
             val wasFavorite = event.id in favoriteIds.value
@@ -48,7 +50,7 @@ class FavoritesViewModel @Inject constructor(
             eventRepository.toggleFavorite(event)
         }
     }
-
+    // Restaura en Room el último evento quitado de Favoritos.
     fun undoRemove() {
         val event = _uiState.value.lastRemoved ?: return
         viewModelScope.launch {

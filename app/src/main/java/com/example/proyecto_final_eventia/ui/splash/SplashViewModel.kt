@@ -15,9 +15,11 @@ import javax.inject.Inject
 
 internal const val SPLASH_ANIMATION_DURATION_MS = 2000L
 
+// Decide el destino inicial según exista o no una sesión guardada.
 internal fun destinationForToken(token: String?): String =
     if (token != null) Screen.MAIN else Screen.LOGIN
 
+// Lee el token y espera el tiempo de la intro antes de publicar la ruta inicial.
 @HiltViewModel
 class SplashViewModel @Inject constructor(
     private val authRepository: AuthRepository

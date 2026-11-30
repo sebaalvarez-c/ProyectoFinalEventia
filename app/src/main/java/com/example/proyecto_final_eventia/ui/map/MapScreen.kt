@@ -70,6 +70,7 @@ internal val OSM_TILE_SOURCE = XYTileSource(
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
+// Combina OpenStreetMap, permisos de ubicación, filtros y selección de eventos.
 @Composable
 fun MapScreen(
     onEventClick: (Int) -> Unit,
@@ -211,6 +212,7 @@ fun MapScreen(
     }
 }
 
+// Envuelve MapView de osmdroid dentro de Compose y sincroniza marcadores/viewport.
 @Composable
 private fun OsmdroidMapView(
     events: List<Event>,
@@ -299,6 +301,7 @@ private fun OsmdroidMapView(
     )
 }
 
+// Muestra el evento seleccionado desde un marcador y permite abrir su detalle.
 @Composable
 private fun EventBottomSheet(
     event: Event,
@@ -333,6 +336,7 @@ private data class MapRenderState(
     val viewport: MapViewport?
 )
 
+// Solicita la ubicación al proveedor del dispositivo y la entrega al MapViewModel.
 private fun requestCurrentLocation(context: Context, viewModel: MapViewModel) {
     val hasPermission = listOf(
         Manifest.permission.ACCESS_FINE_LOCATION,

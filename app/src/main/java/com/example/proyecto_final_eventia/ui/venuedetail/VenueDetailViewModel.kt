@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// Datos y estados de carga/error del detalle de un lugar.
 data class VenueDetailUiState(
     val venue: Venue? = null,
     val upcomingEvents: List<Event> = emptyList(),
@@ -21,6 +22,7 @@ data class VenueDetailUiState(
     val error: String? = null
 )
 
+// Carga el lugar y, después, los eventos próximos asociados a su identificador.
 @HiltViewModel
 class VenueDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -36,7 +38,7 @@ class VenueDetailViewModel @Inject constructor(
     init {
         loadVenue()
     }
-
+    // Carga el lugar; al obtenerlo correctamente, dispara la carga de sus eventos.
     fun loadVenue() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)

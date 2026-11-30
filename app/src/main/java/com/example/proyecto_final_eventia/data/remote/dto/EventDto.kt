@@ -4,6 +4,7 @@ import com.example.proyecto_final_eventia.data.local.entity.EventCacheEntity
 import com.example.proyecto_final_eventia.domain.model.Event
 import com.example.proyecto_final_eventia.domain.model.VenueSummary
 
+// Respuesta JSON de un evento, adaptada al contrato de la API.
 data class EventDto(
     val id: Int,
     val title: String,
@@ -26,6 +27,7 @@ data class VenueSummaryDto(
     val lng: Double?
 )
 
+// Convierte el DTO y sus objetos anidados a modelos de dominio.
 fun EventDto.toDomain() = Event(
     id = id,
     title = title,
@@ -46,6 +48,7 @@ fun EventDto.toDomain() = Event(
     isAttending = isAttending
 )
 
+// Prepara una fila Room con el catálogo que acaba de llegar de la API.
 fun EventDto.toCacheEntity() = EventCacheEntity(
     id = id,
     title = title,

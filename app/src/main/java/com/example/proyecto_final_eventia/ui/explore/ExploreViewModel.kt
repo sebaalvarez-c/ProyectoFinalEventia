@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// Estado de Explorar: listas, filtros activos, pestaña y errores de carga.
 data class ExploreUiState(
     val events: List<Event> = emptyList(),
     val venues: List<Venue> = emptyList(),
@@ -45,6 +46,7 @@ internal fun ExploreUiState.onEventLoadFailure(message: String): ExploreUiState 
 internal fun ExploreUiState.onVenueLoadSuccess(loadedVenues: List<Venue>): ExploreUiState =
     copy(venues = loadedVenues, isLoadingVenues = false, venuesError = null)
 
+// Carga eventos/lugares/categorías y mantiene búsqueda y filtros combinados.
 @OptIn(FlowPreview::class)
 @HiltViewModel
 class ExploreViewModel @Inject constructor(
@@ -63,7 +65,7 @@ class ExploreViewModel @Inject constructor(
         loadVenues()
         observeEventFilters()
     }
-
+    // Espera 300 ms tras escribir y cancela consultas anteriores si llega otra búsqueda.
     private fun observeEventFilters() {
         viewModelScope.launch {
             searchQueryFlow
@@ -106,7 +108,7 @@ class ExploreViewModel @Inject constructor(
     }
 
     fun refreshVenues() = loadVenues()
-
+    // Solicita resultados con ambos filtros y traduce el resultado a ExploreUiState.
     private suspend fun fetchEvents(query: String?, categoryId: Int?) {
         _uiState.value = _uiState.value.copy(isLoadingEvents = true, eventsError = null)
         try {
@@ -131,7 +133,7 @@ class ExploreViewModel @Inject constructor(
             )
         }
     }
-
+    // Carga lugares por separado para no bloquear el catálogo de eventos.
     private fun loadVenues() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoadingVenues = true)

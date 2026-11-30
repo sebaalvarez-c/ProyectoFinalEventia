@@ -43,6 +43,7 @@ import com.example.proyecto_final_eventia.ui.components.VenueCard
 import com.example.proyecto_final_eventia.ui.favorites.FavoritesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
+// Combina pestañas, filtros y listas; observa estados y delega acciones a ViewModels.
 @Composable
 fun ExploreScreen(
     onEventClick: (Int) -> Unit,
@@ -112,6 +113,7 @@ fun ExploreScreen(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
+// Dibuja búsqueda, categorías y resultados de eventos con sus estados de carga/error.
 @Composable
 private fun EventsTab(
     state: ExploreUiState,
@@ -217,6 +219,7 @@ private fun EventsTab(
     }
 }
 
+// Presenta lugares reutilizando VenueCard y estados de carga o error.
 @Composable
 private fun VenuesTab(
     state: ExploreUiState,
@@ -236,6 +239,7 @@ private fun VenuesTab(
     }
 }
 
+// Avisa que se están mostrando datos locales y cuándo se guardaron.
 @Composable
 private fun OfflineBanner(cachedAt: Long?) {
     val ageText = com.example.proyecto_final_eventia.util.formatCacheAge(cachedAt)

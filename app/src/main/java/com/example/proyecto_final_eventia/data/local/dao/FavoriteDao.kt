@@ -8,6 +8,7 @@ import androidx.room.Query
 import com.example.proyecto_final_eventia.data.local.entity.FavoriteEntity
 import kotlinx.coroutines.flow.Flow
 
+// Consultas Room para insertar, quitar y observar favoritos guardados localmente.
 @Dao
 interface FavoriteDao {
     @Query("SELECT * FROM favorites ORDER BY savedAt DESC")
@@ -21,7 +22,7 @@ interface FavoriteDao {
 
     @Query("DELETE FROM favorites WHERE eventId = :id")
     suspend fun deleteById(id: Int)
-
+    // Devuelve true/false y actualiza a quienes observan este favorito.
     @Query("SELECT EXISTS(SELECT 1 FROM favorites WHERE eventId = :id)")
     fun isFavorite(id: Int): Flow<Boolean>
 

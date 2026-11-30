@@ -16,6 +16,7 @@ import kotlin.math.sin
 
 /** Marca vectorial de ubicación y entrada de evento, ensamblada por fragmentos. */
 @Composable
+// Dibuja la marca vectorial: pin y entrada se arman con fragmentos y efectos.
 internal fun EventiaMark(progress: Float, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         val unit = size.minDimension / 100f

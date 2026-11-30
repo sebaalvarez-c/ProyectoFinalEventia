@@ -12,6 +12,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+// Le indica a Hilt qué implementación de data corresponde a cada contrato de domain.
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {

@@ -8,8 +8,10 @@ import androidx.room.Transaction
 import com.example.proyecto_final_eventia.data.local.entity.EventCacheEntity
 import kotlinx.coroutines.flow.Flow
 
+// Consultas Room para guardar y leer el catálogo usado como caché sin conexión.
 @Dao
 interface EventCacheDao {
+    // Observa la caché ordenada; Room emite otra lista cuando cambian sus filas.
     @Query("SELECT * FROM event_cache ORDER BY startsAt ASC")
     fun getAll(): Flow<List<EventCacheEntity>>
 
@@ -22,7 +24,7 @@ interface EventCacheDao {
     @Query("DELETE FROM event_cache")
     suspend fun clearAll()
 
-    // Evita dejar la caché vacía si la app se interrumpe durante el reemplazo.
+    // Borra e inserta en una transacción para no dejar la caché a medio reemplazar.
     @Transaction
     suspend fun replaceAll(events: List<EventCacheEntity>) {
         clearAll()

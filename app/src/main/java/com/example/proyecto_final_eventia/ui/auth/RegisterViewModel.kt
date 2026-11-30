@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// Datos de formulario y banderas que RegisterScreen dibuja.
 data class RegisterUiState(
     val name: String = "",
     val email: String = "",
@@ -20,6 +21,7 @@ data class RegisterUiState(
     val success: Boolean = false
 )
 
+// Valida los datos del registro y delega la creación de cuenta al repositorio.
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
     private val authRepository: AuthRepository
@@ -39,7 +41,7 @@ class RegisterViewModel @Inject constructor(
     fun onPasswordChange(value: String) {
         _uiState.value = _uiState.value.copy(password = value, error = null, fieldErrors = emptyMap())
     }
-
+    // Revisa campos, correo y longitud; si pasan, manda el registro a la API.
     fun register() {
         val state = _uiState.value
         if (state.name.isBlank() || state.email.isBlank() || state.password.isBlank()) {

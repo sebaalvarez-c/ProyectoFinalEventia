@@ -14,8 +14,9 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
+// Endpoints Retrofit: estas funciones describen HTTP; Retrofit genera las llamadas.
 interface EventiaApi {
-
+    // Catálogo de categorías y eventos; Retrofit agrega query params si se envían.
     @GET("categories")
     suspend fun getCategories(): List<CategoryDto>
 
@@ -27,7 +28,7 @@ interface EventiaApi {
 
     @GET("events/{id}")
     suspend fun getEvent(@Path("id") id: Int): EventDto
-
+    // Endpoints de lugares y de sus próximos eventos.
     @GET("venues")
     suspend fun getVenues(): List<VenueDto>
 
@@ -36,7 +37,7 @@ interface EventiaApi {
 
     @GET("venues/{id}/events")
     suspend fun getVenueEvents(@Path("id") venueId: Int): List<EventDto>
-
+    // Endpoints de cuenta: registro, login y consulta del usuario autenticado.
     @POST("auth/register")
     suspend fun register(@Body request: RegisterRequestDto): AuthResponseDto
 
@@ -45,7 +46,7 @@ interface EventiaApi {
 
     @GET("me")
     suspend fun getMe(): UserDto
-
+    // Inscribirse usa POST; cancelar la inscripción usa DELETE.
     @POST("events/{id}/attendance")
     suspend fun attendEvent(@Path("id") id: Int): EventDto
 

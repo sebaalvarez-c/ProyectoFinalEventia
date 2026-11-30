@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// Estado que LoginScreen observa: campos, validaciones, carga y resultado.
 data class LoginUiState(
     val email: String = "",
     val password: String = "",
@@ -19,11 +20,13 @@ data class LoginUiState(
     val success: Boolean = false
 )
 
+// Validación local antes de enviar correo y contraseña al repositorio.
 internal fun validateLoginCredentials(email: String, password: String): Map<String, String> = buildMap {
     if (!isValidEmail(email)) put("email", "Ingresá un correo válido.")
     if (password.length < 8) put("password", "La contraseña debe tener al menos 8 caracteres.")
 }
 
+// Mantiene los campos del login, valida y delega autenticación al repositorio.
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val authRepository: AuthRepository
@@ -39,7 +42,7 @@ class LoginViewModel @Inject constructor(
     fun onPasswordChange(value: String) {
         _uiState.value = _uiState.value.copy(password = value, error = null, fieldErrors = emptyMap())
     }
-
+    // Valida primero; luego llama a AuthRepository y publica éxito o error para la UI.
     fun login() {
         val state = _uiState.value
         val fieldErrors = validateLoginCredentials(state.email, state.password)

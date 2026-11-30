@@ -7,9 +7,11 @@ import okhttp3.Interceptor
 import okhttp3.Response
 import javax.inject.Inject
 
+// Adjunta el Bearer token a las peticiones y limpia la sesión si el servidor responde 401.
 class AuthInterceptor @Inject constructor(
     private val sessionDataStore: SessionDataStore
 ) : Interceptor {
+    // Intercepta cada solicitud antes de que OkHttp la envíe.
     override fun intercept(chain: Interceptor.Chain): Response {
         val token = runBlocking { sessionDataStore.token.firstOrNull() }
         val request = chain.request().newBuilder().apply {

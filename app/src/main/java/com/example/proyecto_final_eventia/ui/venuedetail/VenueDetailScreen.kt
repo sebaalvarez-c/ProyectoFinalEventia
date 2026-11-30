@@ -42,6 +42,7 @@ import com.example.proyecto_final_eventia.util.hasValidCoordinates
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
+// Dibuja la información del lugar y ofrece navegación a eventos relacionados.
 @Composable
 fun VenueDetailScreen(
     onBack: () -> Unit,

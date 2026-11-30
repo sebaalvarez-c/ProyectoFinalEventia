@@ -26,6 +26,7 @@ import com.example.proyecto_final_eventia.ui.components.EmptyContent
 import com.example.proyecto_final_eventia.ui.components.EventCard
 
 @OptIn(ExperimentalMaterial3Api::class)
+// Observa la lista local de favoritos y permite abrir/quitar eventos.
 @Composable
 fun FavoritesScreen(
     onEventClick: (Int) -> Unit,

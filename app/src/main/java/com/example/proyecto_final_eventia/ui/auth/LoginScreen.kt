@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 
+// Dibuja el formulario y envía eventos al ViewModel; no realiza llamadas de red.
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
@@ -32,7 +33,7 @@ fun LoginScreen(
     viewModel: LoginViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
-
+    // Cuando el ViewModel confirma el login, avisa al NavHost para cambiar de pantalla.
     LaunchedEffect(state.success) {
         if (state.success) onLoginSuccess()
     }

@@ -1,5 +1,6 @@
 package com.example.proyecto_final_eventia.domain.model
 
+// Modelo central de un evento; lo usan las pantallas y los repositorios.
 data class Event(
     val id: Int,
     val title: String,

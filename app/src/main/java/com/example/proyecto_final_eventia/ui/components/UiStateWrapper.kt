@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
+// Componentes comunes para representar carga, error reintentable y lista vacía.
 @Composable
 fun LoadingContent(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -27,6 +28,7 @@ fun LoadingContent(modifier: Modifier = Modifier) {
     }
 }
 
+// Muestra el error y ofrece el callback de reintento de la pantalla llamadora.
 @Composable
 fun ErrorContent(
     message: String,

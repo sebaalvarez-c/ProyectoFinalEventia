@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 
+// Dibuja el formulario de registro y muestra los errores publicados por su ViewModel.
 @Composable
 fun RegisterScreen(
     onRegisterSuccess: () -> Unit,

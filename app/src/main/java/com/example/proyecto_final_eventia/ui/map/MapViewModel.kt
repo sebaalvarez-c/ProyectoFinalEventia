@@ -14,9 +14,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// Cámara del mapa: centro geográfico y nivel de zoom actual.
 data class MapViewport(val latitude: Double, val longitude: Double, val zoom: Double)
+// Coordenadas actuales del dispositivo, usadas para centrar y ordenar eventos cercanos.
 data class UserMapLocation(val latitude: Double, val longitude: Double)
 
+// Estado de mapa consumido por Compose: eventos, filtros, ubicación y selección.
 data class MapUiState(
     val events: List<Event> = emptyList(),
     val filteredEvents: List<Event> = emptyList(),
@@ -32,6 +35,7 @@ data class MapUiState(
 
 internal fun MapUiState.withViewport(viewport: MapViewport): MapUiState = copy(viewport = viewport)
 
+// Carga eventos y categorías y conserva la selección y ubicación del mapa.
 @HiltViewModel
 class MapViewModel @Inject constructor(
     private val eventRepository: EventRepository
@@ -44,7 +48,7 @@ class MapViewModel @Inject constructor(
     init {
         loadData()
     }
-
+    // Recarga categorías y eventos; conserva filtros de mapa en el estado.
     fun loadData() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
@@ -93,7 +97,7 @@ class MapViewModel @Inject constructor(
     fun onViewportChanged(viewport: MapViewport) {
         _uiState.value = _uiState.value.withViewport(viewport)
     }
-
+    // Centra la cámara cerca de la persona y permite ordenar eventos por distancia.
     fun onUserLocationFound(latitude: Double, longitude: Double) {
         _uiState.value = _uiState.value.copy(
             userLocation = UserMapLocation(latitude, longitude),

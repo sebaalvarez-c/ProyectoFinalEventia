@@ -53,6 +53,7 @@ import com.example.proyecto_final_eventia.util.hasValidCoordinates
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
+// Presenta el detalle y conecta botones con acciones del ViewModel o navegación.
 @Composable
 fun EventDetailScreen(
     onBack: () -> Unit,
@@ -120,6 +121,7 @@ fun EventDetailScreen(
         }
     }
 }
+// Contenido visual del evento una vez que el estado ya tiene sus datos.
 @Composable
 private fun EventDetailContent(
     state: EventDetailUiState,

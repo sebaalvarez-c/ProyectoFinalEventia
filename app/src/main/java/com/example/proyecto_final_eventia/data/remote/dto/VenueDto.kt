@@ -2,6 +2,7 @@ package com.example.proyecto_final_eventia.data.remote.dto
 
 import com.example.proyecto_final_eventia.domain.model.Venue
 
+// Respuesta JSON con los datos completos de un lugar.
 data class VenueDto(
     val id: Int,
     val name: String,
@@ -14,6 +15,7 @@ data class VenueDto(
     val upcomingEventsCount: Int?
 )
 
+// Convierte los campos de la API al modelo Venue de dominio.
 fun VenueDto.toDomain() = Venue(
     id = id,
     name = name,

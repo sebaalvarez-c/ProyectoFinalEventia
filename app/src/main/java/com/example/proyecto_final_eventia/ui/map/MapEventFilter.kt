@@ -4,12 +4,14 @@ import com.example.proyecto_final_eventia.domain.model.Event
 import com.example.proyecto_final_eventia.util.hasValidCoordinates
 
 // Solo eventos con ubicación válida pueden convertirse en marcadores del mapa.
+// Descarta eventos sin coordenadas válidas y aplica la categoría seleccionada.
 internal fun filterMappableEvents(events: List<Event>, categoryId: Int? = null): List<Event> =
     events.filter { event ->
         hasValidCoordinates(event.venue.lat, event.venue.lng) &&
             (categoryId == null || event.category.id == categoryId)
     }
 
+// Calcula kilómetros entre coordenadas con la fórmula de Haversine.
 internal fun distanceBetweenKm(
     fromLatitude: Double,
     fromLongitude: Double,

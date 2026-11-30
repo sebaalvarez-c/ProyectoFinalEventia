@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import java.time.OffsetDateTime
 import javax.inject.Inject
 
+// Estado de Perfil: usuario, inscripciones, pestaña seleccionada y errores.
 data class ProfileUiState(
     val user: User? = null,
     val upcomingEvents: List<Event> = emptyList(),
@@ -24,6 +25,7 @@ data class ProfileUiState(
     val error: String? = null
 )
 
+// Observa la sesión y coordina la carga y clasificación de inscripciones.
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val authRepository: AuthRepository,
@@ -36,7 +38,7 @@ class ProfileViewModel @Inject constructor(
     init {
         observeSession()
     }
-
+    // Al cambiar el usuario de sesión, actualiza el perfil y carga sus inscripciones.
     private fun observeSession() {
         viewModelScope.launch {
             authRepository.currentUser.collect { user ->
@@ -46,7 +48,7 @@ class ProfileViewModel @Inject constructor(
             }
         }
     }
-
+    // Pide al repositorio las inscripciones y las separa por fecha.
     fun loadAttendances() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
@@ -77,7 +79,7 @@ class ProfileViewModel @Inject constructor(
     fun onTabSelected(tab: Int) {
         _uiState.value = _uiState.value.copy(selectedTab = tab)
     }
-
+    // Borra la sesión local; MainActivity/NavHost reaccionan al token vacío.
     fun logout() {
         viewModelScope.launch {
             authRepository.logout()

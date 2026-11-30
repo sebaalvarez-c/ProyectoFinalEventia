@@ -34,6 +34,7 @@ import coil.compose.SubcomposeAsyncImageContent
 import com.example.proyecto_final_eventia.domain.model.Event
 import com.example.proyecto_final_eventia.util.formatEventDate
 
+// Tarjeta reutilizable: abre el detalle y delega el cambio de favorito.
 @Composable
 fun EventCard(
     event: Event,
@@ -96,6 +97,7 @@ fun EventCard(
     }
 }
 
+// Usa la foto remota o una alternativa visual si la URL falta o falla.
 @Composable
 private fun EventCardImage(event: Event) {
     val shape = RoundedCornerShape(8.dp)

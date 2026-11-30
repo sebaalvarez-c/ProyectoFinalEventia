@@ -7,6 +7,7 @@ import dagger.hilt.android.HiltAndroidApp
 import org.osmdroid.config.Configuration
 import java.io.File
 
+// Configura Hilt y la caché de teselas de OpenStreetMap al iniciar la app.
 @HiltAndroidApp
 class EventiaApplication : Application() {
     override fun onCreate() {

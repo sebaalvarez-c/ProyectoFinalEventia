@@ -6,6 +6,7 @@ import com.example.proyecto_final_eventia.domain.model.Category
 import com.example.proyecto_final_eventia.domain.model.Event
 import com.example.proyecto_final_eventia.domain.model.VenueSummary
 
+// Fila persistida del catálogo; incluye la fecha en que se guardó en Room.
 @Entity(tableName = "event_cache")
 data class EventCacheEntity(
     @PrimaryKey val id: Int,
@@ -25,6 +26,7 @@ data class EventCacheEntity(
     val cachedAt: Long = System.currentTimeMillis()
 )
 
+// Convierte la fila de Room al modelo que consumen las pantallas.
 fun EventCacheEntity.toDomain() = Event(
     id = id,
     title = title,

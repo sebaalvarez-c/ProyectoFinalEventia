@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.proyecto_final_eventia.domain.model.Venue
 
+// Tarjeta compacta de lugar que devuelve el clic al callback del catálogo.
 @Composable
 fun VenueCard(
     venue: Venue,

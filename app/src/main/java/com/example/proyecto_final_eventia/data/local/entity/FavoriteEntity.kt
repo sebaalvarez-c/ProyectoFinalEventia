@@ -6,6 +6,7 @@ import com.example.proyecto_final_eventia.domain.model.Category
 import com.example.proyecto_final_eventia.domain.model.Event
 import com.example.proyecto_final_eventia.domain.model.VenueSummary
 
+// Fila local de un favorito; conserva lo necesario para mostrarlo sin conexión.
 @Entity(tableName = "favorites")
 data class FavoriteEntity(
     @PrimaryKey val eventId: Int,
@@ -21,6 +22,7 @@ data class FavoriteEntity(
     val savedAt: Long = System.currentTimeMillis()
 )
 
+// Convierte un favorito local en el modelo Event de la interfaz.
 fun FavoriteEntity.toDomain() = Event(
     id = eventId,
     title = title,
@@ -35,6 +37,7 @@ fun FavoriteEntity.toDomain() = Event(
     isAttending = null
 )
 
+// Copia a Room los campos de Event que necesita la lista de favoritos.
 fun Event.toFavoriteEntity() = FavoriteEntity(
     eventId = id,
     title = title,

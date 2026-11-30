@@ -7,6 +7,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
+// Consulta ConnectivityManager para que los repositorios elijan API o caché.
 @Singleton
 class NetworkMonitor @Inject constructor(
     @ApplicationContext private val context: Context

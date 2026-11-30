@@ -17,6 +17,7 @@ import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
 import com.example.proyecto_final_eventia.domain.model.Venue
 
+// Carga la imagen remota del lugar y presenta un marcador como respaldo.
 @Composable
 fun VenueImage(
     venue: Venue,

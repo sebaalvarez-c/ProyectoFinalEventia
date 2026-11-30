@@ -4,11 +4,13 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import retrofit2.HttpException
 
+// Separa un mensaje general de errores asociados a campos del formulario.
 data class ParsedError(
     val generalMessage: String?,
     val fieldErrors: Map<String, String>
 )
 
+// Traduce excepciones y respuestas HTTP a mensajes que entienden las pantallas.
 fun parseError(throwable: Throwable): ParsedError {
     if (throwable !is HttpException) {
         return ParsedError("Sin conexión. Revisá tu internet.", emptyMap())

@@ -12,6 +12,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+// Provee una instancia compartida de Room y sus DAO para toda la aplicación.
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {

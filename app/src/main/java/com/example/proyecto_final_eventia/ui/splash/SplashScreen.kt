@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 
+// Presenta la intro animada y luego deja que la navegación abra login o contenido.
 @Composable
 fun SplashScreen(
     onReady: (destination: String) -> Unit,

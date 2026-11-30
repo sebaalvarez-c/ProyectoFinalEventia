@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import javax.inject.Inject
 
+// Estado del detalle: evento, favorito, sesión, conexión, carga e inscripción.
 data class EventDetailUiState(
     val event: Event? = null,
     val isFavorite: Boolean = false,
@@ -26,6 +27,7 @@ data class EventDetailUiState(
     val attendanceMessage: String? = null
 )
 
+// Convierte conflictos y fallos HTTP de inscripción en mensajes claros.
 internal fun attendanceFailureMessage(
     httpCode: Int?,
     serverMessage: String?,
@@ -49,6 +51,7 @@ internal fun eventLoadErrorMessage(httpCode: Int?): String =
     if (httpCode == 404) "Este evento ya no está disponible."
     else "No se pudo cargar el evento. Intentá de nuevo."
 
+// Carga el evento, observa sesión/favorito y coordina inscripción y cancelación.
 @HiltViewModel
 class EventDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -76,7 +79,7 @@ class EventDetailViewModel @Inject constructor(
     }
 
     fun retryLoadEvent() = loadEvent()
-
+    // Busca el evento; el repositorio decide API o caché según conexión.
     private fun loadEvent() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
@@ -110,7 +113,7 @@ class EventDetailViewModel @Inject constructor(
         val event = _uiState.value.event ?: return
         viewModelScope.launch { eventRepository.toggleFavorite(event) }
     }
-
+    // Pide la inscripción al repositorio y actualiza cupos/confirmación en pantalla.
     fun attendEvent() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, attendanceMessage = null)
@@ -132,7 +135,7 @@ class EventDetailViewModel @Inject constructor(
                 }
         }
     }
-
+    // Solicita cancelar la inscripción y refleja el resultado en el detalle.
     fun cancelAttendance() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, attendanceMessage = null)

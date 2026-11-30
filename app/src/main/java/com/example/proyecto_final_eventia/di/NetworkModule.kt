@@ -14,10 +14,11 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
+// Construye Retrofit y OkHttp con la URL de la API y el interceptor de sesión.
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-
+    // URL del servicio remoto usado por los repositorios.
     private const val BASE_URL = "https://eventia.jmacboy.dev/api/"
 
     @Provides

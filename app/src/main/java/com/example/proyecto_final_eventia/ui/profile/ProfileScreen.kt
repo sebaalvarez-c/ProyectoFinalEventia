@@ -32,6 +32,7 @@ import com.example.proyecto_final_eventia.ui.components.LoadingContent
 import com.example.proyecto_final_eventia.ui.favorites.FavoritesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
+// Muestra datos de cuenta, pestañas de inscripciones y acción para cerrar sesión.
 @Composable
 fun ProfileScreen(
     onEventClick: (Int) -> Unit,
